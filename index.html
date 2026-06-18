@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>観劇ログ｜TAKARAZUKA REVUE LOG</title>
+<style>
+  :root{
+    --gold:#cda434;
+    --gold-bright:#e8c766;
+    --gold-deep:#8a6b1f;
+    --black:#1c1611;
+    --black-soft:#2a221b;
+    --white:#fffaf0;
+    --red:#8c1c2b;
+    --red-bright:#b8283b;
+    --hana:#f4a6c6;   --hana-dark:#7a3b54;
+    --tsuki:#f4d35e;  --tsuki-dark:#6b5300;
+    --yuki:#7fc8a9;   --yuki-dark:#1f4d3a;
+    --hoshi:#8ecae6;  --hoshi-dark:#16425b;
+    --sora:#b39ddb;   --sora-dark:#3a2a5c;
+    --kageki:#d4af37; --kageki-dark:#4a3700;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif;
+    background:#1c1611;
+    background-image:radial-gradient(circle at 50% 0%, #3a2f22 0%, #1c1611 65%);
+    color:#2a221b;
+    min-height:100vh;
+  }
+
+  /* ---------- header ---------- */
+  .app-header{
+    text-align:center;
+    padding:26px 16px 18px;
+    background:linear-gradient(180deg,#241b12,#1c1611 85%);
+    border-bottom:1px solid var(--gold);
+  }
+  .app-header h1{
+    margin:6px 0 2px;
+    font-size:2.1rem;
+    letter-spacing:0.18em;
+    background:linear-gradient(180deg,#f5dc8a,#cda434 55%,#8a6b1f);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .app-header .subtitle{
+    margin:0;
+    color:var(--gold-bright);
+    font-family:Georgia,'Times New Roman',serif;
+    font-size:0.68rem;
+    letter-spacing:0.28em;
+  }
+  .header-deco-line{
+    height:2px;
+    width:70%;
+    max-width:360px;
+    margin:10px auto;
+    background:linear-gradient(90deg,transparent,var(--gold) 20%,var(--red-bright) 50%,var(--gold) 80%,transparent);
+  }
+
+  /* ---------- tabs ---------- */
+  .tabs{
+    display:flex;
+    overflow-x:auto;
+    gap:6px;
+    padding:10px 12px;
+    background:var(--black-soft);
+    border-bottom:3px solid var(--gold);
+    -webkit-overflow-scrolling:touch;
+  }
+  .tabs::-webkit-scrollbar{height:4px;}
+  .tabs::-webkit-scrollbar-thumb{background:var(--gold-deep);}
+  .tab{
+    flex:0 0 auto;
+    padding:8px 14px;
+    border:none;
+    border-bottom:3px solid var(--cat-color,var(--gold));
+    background:rgba(255,250,240,0.06);
+    color:var(--white);
+    font-family:inherit;
+    font-size:0.85rem;
+    border-radius:6px 6px 0 0;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:all 0.15s;
+  }
+  .tab:hover{background:rgba(255,250,240,0.14);}
+  .tab .tab-count{
+    display:inline-block;
+    min-width:1.3em;
+    margin-left:4px;
+    padding:0 5px;
+    border-radius:8px;
+    background:rgba(255,255,255,0.18);
+    font-size:0.72em;
+  }
+  .tab.active{
+    background:var(--cat-color,var(--gold));
+    color:var(--cat-text,#1c1611);
+    box-shadow:0 0 0 2px var(--gold) inset,0 2px 6px rgba(0,0,0,0.35);
+    font-weight:bold;
+  }
+  .tab.active .tab-count{background:rgba(0,0,0,0.18);}
+
+  /* ---------- main ---------- */
+  main{max-width:880px;margin:0 auto;padding:18px 12px 60px;}
+  .toolbar{display:flex;justify-content:flex-end;margin-bottom:16px;}
+  .btn-add{
+    background:linear-gradient(180deg,var(--red-bright),var(--red));
+    color:var(--gold-bright);
+    border:1px solid var(--gold);
+    padding:10px 20px;
+    border-radius:24px;
+    font-family:inherit;
+    font-size:0.95rem;
+    letter-spacing:0.05em;
+    cursor:pointer;
+    box-shadow:0 2px 6px rgba(0,0,0,0.35);
+  }
+  .btn-add:hover{filter:brightness(1.12);}
+
+  .record-list{display:flex;flex-direction:column;gap:16px;}
+
+  .card{
+    background:var(--white);
+    border:1px solid #e3d8b8;
+    border-left:7px solid var(--cat-color);
+    border-radius:10px;
+    padding:16px 18px;
+    box-shadow:0 3px 12px rgba(0,0,0,0.3);
+  }
+  .card-badge{
+    display:inline-block;
+    font-size:0.74rem;
+    padding:3px 11px;
+    border-radius:12px;
+    background:var(--cat-color);
+    color:#241c10;
+    margin-bottom:9px;
+    font-weight:bold;
+    letter-spacing:0.04em;
+  }
+  .card-title{margin:0 0 6px;font-size:1.22rem;color:var(--black);}
+  .card-meta{
+    display:flex;gap:14px;flex-wrap:wrap;
+    font-size:0.85rem;color:#6b5b3a;margin-bottom:8px;
+  }
+  .card-theater::before{content:"📍 ";}
+  .card-date::before{content:"🗓 ";}
+  .card-rating .star{color:#d8cdb0;font-size:1.05rem;}
+  .card-rating .star.filled{color:var(--gold-deep);}
+  .card-field{margin:10px 0;}
+  .card-field .field-label{
+    display:block;font-size:0.72rem;color:var(--red);
+    font-weight:bold;letter-spacing:0.05em;margin-bottom:2px;
+  }
+  .card-field p{margin:0;white-space:pre-wrap;font-size:0.9rem;color:#3a3024;line-height:1.65;}
+  .card-photos{display:flex;gap:8px;overflow-x:auto;padding:8px 0 2px;}
+  .card-photos img{
+    width:84px;height:84px;object-fit:cover;border-radius:6px;
+    border:1px solid #e3d8b8;cursor:pointer;flex-shrink:0;
+  }
+  .card-actions{
+    display:flex;justify-content:flex-end;gap:8px;margin-top:12px;
+    border-top:1px dashed #e3d8b8;padding-top:10px;
+  }
+  .btn-edit,.btn-delete{
+    font-family:inherit;font-size:0.8rem;padding:6px 16px;
+    border-radius:16px;cursor:pointer;background:#fff;
+  }
+  .btn-edit{color:var(--gold-deep);border:1px solid var(--gold);}
+  .btn-delete{color:var(--red);border:1px solid var(--red);}
+  .btn-edit:hover{background:#fbeec4;}
+  .btn-delete:hover{background:#f6dde0;}
+
+  .empty-state{
+    text-align:center;color:var(--gold-bright);padding:60px 20px;font-size:0.95rem;
+    line-height:1.8;
+  }
+
+  .loading-state{
+    text-align:center;color:var(--gold-bright);padding:60px 20px;font-size:0.95rem;
+  }
+
+  .app-footer{text-align:center;padding:14px 20px 26px;color:var(--gold-bright);font-size:0.78rem;}
+
+  /* ---------- toast ---------- */
+  .toast-container{
+    position:fixed;top:14px;left:50%;transform:translateX(-50%);
+    z-index:300;display:flex;flex-direction:column;gap:8px;width:min(92vw,440px);
+  }
+  .toast{
+    background:#fff;border:1px solid var(--red);border-left:6px solid var(--red);
+    color:#3a2218;padding:12px 16px;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.4);
+    font-size:0.86rem;line-height:1.5;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;
+    animation:toast-in 0.2s ease-out;
+  }
+  .toast.success{border-color:var(--yuki-dark);border-left-color:#3f8f63;}
+  .toast-close{background:none;border:none;font-size:1.1rem;cursor:pointer;color:#9a8a64;line-height:1;flex-shrink:0;padding:0;}
+  @keyframes toast-in{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ---------- modal ---------- */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(10,8,5,0.78);
+    display:flex;align-items:center;justify-content:center;padding:16px;
+    opacity:0;visibility:hidden;transition:opacity 0.18s;z-index:100;
+  }
+  .modal-overlay.open{opacity:1;visibility:visible;}
+  .modal{
+    background:var(--white);border-radius:12px;border:2px solid var(--gold);
+    max-width:520px;width:100%;max-height:90vh;overflow-y:auto;
+    padding:24px;box-shadow:0 10px 44px rgba(0,0,0,0.55);position:relative;
+  }
+  .modal h2{
+    margin:0 0 16px;text-align:center;color:var(--red);
+    border-bottom:2px solid var(--gold);padding-bottom:10px;font-size:1.3rem;
+  }
+  .modal-close{
+    position:absolute;top:14px;right:16px;background:none;border:none;
+    font-size:1.5rem;cursor:pointer;color:#9a8a64;line-height:1;
+  }
+  .form-group{margin-bottom:14px;}
+  .form-group label{
+    display:block;font-size:0.85rem;font-weight:bold;color:#5a4a2a;margin-bottom:4px;
+  }
+  .form-group label .required{color:var(--red);margin-left:2px;}
+  .form-group input[type=text],
+  .form-group input[type=date],
+  .form-group select,
+  .form-group textarea{
+    width:100%;padding:9px 10px;border:1px solid #c9b98a;border-radius:6px;
+    font-family:inherit;font-size:0.92rem;background:#fffdf7;color:#2a221b;
+  }
+  .form-group textarea{min-height:70px;resize:vertical;}
+  .form-hint{font-size:0.72rem;color:#9a8a64;margin-top:3px;}
+  .star-picker{font-size:1.7rem;line-height:1;}
+  .star-picker .star{color:#d8cdb0;cursor:pointer;transition:color 0.1s;}
+  .star-picker .star.filled{color:var(--gold-deep);}
+  .photo-preview{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .photo-thumb{position:relative;width:74px;height:74px;}
+  .photo-thumb img{width:100%;height:100%;object-fit:cover;border-radius:6px;border:1px solid #ddd;}
+  .photo-remove{
+    position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;
+    background:var(--red);color:#fff;border:none;font-size:0.78rem;line-height:20px;
+    cursor:pointer;padding:0;
+  }
+  .form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;}
+  .btn-save,.btn-cancel{
+    padding:10px 22px;border-radius:20px;font-family:inherit;font-size:0.9rem;cursor:pointer;
+  }
+  .btn-save{background:linear-gradient(180deg,var(--red-bright),var(--red));color:#fff8e0;border:1px solid var(--gold);}
+  .btn-save:disabled{opacity:0.6;cursor:not-allowed;filter:none;}
+  .btn-cancel{background:#fff;color:#5a4a2a;border:1px solid #c9b98a;}
+  body.modal-open{overflow:hidden;}
+
+  /* ---------- lightbox ---------- */
+  .lightbox{
+    position:fixed;inset:0;background:rgba(0,0,0,0.92);
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;visibility:hidden;transition:opacity 0.18s;z-index:200;
+  }
+  .lightbox.open{opacity:1;visibility:visible;}
+  .lightbox img{max-width:90vw;max-height:80vh;border-radius:6px;box-shadow:0 0 30px rgba(0,0,0,0.7);}
+  .lightbox-close{
+    position:absolute;top:18px;right:22px;font-size:2rem;color:#fff;
+    background:none;border:none;cursor:pointer;
+  }
+  .lightbox-nav{
+    position:absolute;top:50%;transform:translateY(-50%);
+    background:rgba(255,255,255,0.16);border:none;color:#fff;font-size:1.8rem;
+    width:46px;height:46px;border-radius:50%;cursor:pointer;
+  }
+  .lightbox-prev{left:14px;}
+  .lightbox-next{right:14px;}
+  .lightbox-counter{position:absolute;bottom:18px;color:#fff;font-size:0.85rem;}
+
+  @media (max-width:480px){
+    .app-header h1{font-size:1.6rem;letter-spacing:0.1em;}
+    .tab{font-size:0.78rem;padding:7px 11px;}
+    .card-title{font-size:1.08rem;}
+    .modal{padding:18px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<header class="app-header">
+  <div class="header-deco-line"></div>
+  <h1>観劇ログ</h1>
+  <p class="subtitle">TAKARAZUKA REVUE THEATER LOG</p>
+  <div class="header-deco-line"></div>
+</header>
+
+<nav class="tabs" id="tabs"></nav>
+
+<main>
+  <div class="toolbar">
+    <button class="btn-add" id="addBtn">＋ 新規観劇記録を追加</button>
+  </div>
+  <div class="loading-state" id="loadingState">読み込み中…</div>
+  <div class="record-list" id="recordList"></div>
+  <div class="empty-state" id="emptyState" style="display:none;">まだ記録がありません<br>「＋ 新規観劇記録を追加」から観劇の思い出を記録しましょう</div>
+</main>
+
+<footer class="app-footer">
+  <div class="header-deco-line"></div>
+  <p>観劇の思い出を、いつまでも</p>
+</footer>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="modal-close" id="modalCloseBtn" aria-label="閉じる">×</button>
+    <h2 id="modalTitle">新規観劇記録</h2>
+    <form id="recordForm" novalidate>
+      <div class="form-group">
+        <label for="categorySelect">カテゴリ（組）<span class="required">*</span></label>
+        <select id="categorySelect" required></select>
+      </div>
+      <div class="form-group">
+        <label for="titleInput">公演名 <span class="required">*</span></label>
+        <input type="text" id="titleInput" placeholder="例：エリザベート" required>
+      </div>
+      <div class="form-group">
+        <label for="dateInput">公演日付 <span class="required">*</span></label>
+        <input type="date" id="dateInput" required>
+      </div>
+      <div class="form-group">
+        <label for="theaterSelect">劇場 <span class="required">*</span></label>
+        <select id="theaterSelect" required></select>
+      </div>
+      <div class="form-group">
+        <label for="sceneMemoInput">出演場面メモ</label>
+        <textarea id="sceneMemoInput" placeholder="印象に残った場面・出演者など"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="impressionInput">感想</label>
+        <textarea id="impressionInput" placeholder="観劇の感想を自由に"></textarea>
+      </div>
+      <div class="form-group">
+        <label>星評価</label>
+        <div class="star-picker" id="starPicker">
+          <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star" data-value="3">★</span><span class="star" data-value="4">★</span><span class="star" data-value="5">★</span>
+        </div>
+        <input type="hidden" id="ratingInput" value="5">
+      </div>
+      <div class="form-group">
+        <label for="photoInput">写真（複数選択可）</label>
+        <input type="file" id="photoInput" accept="image/*" multiple>
+        <p class="form-hint">※アップロード時に自動で圧縮されます</p>
+        <div class="photo-preview" id="photoPreview"></div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" id="cancelBtn">キャンセル</button>
+        <button type="submit" class="btn-save" id="saveBtn">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightboxCloseBtn" aria-label="閉じる">×</button>
+  <button class="lightbox-nav lightbox-prev" id="lightboxPrevBtn" aria-label="前の写真">‹</button>
+  <img id="lightboxImg" src="" alt="観劇写真">
+  <button class="lightbox-nav lightbox-next" id="lightboxNextBtn" aria-label="次の写真">›</button>
+  <span class="lightbox-counter" id="lightboxCounter"></span>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- Supabase config ---------- */
+  var SUPABASE_URL = 'https://rbjtmyjkjxevwnjruyum.supabase.co';
+  var SUPABASE_ANON_KEY = 'sb_publishable_dImB4R935uJvQxlsOeqGOQ_JKTl9I0L';
+  var TABLE_NAME = 'kangeki_log';
+  var BUCKET_NAME = 'kangeki-photos';
+
+  if (!window.supabase || !window.supabase.createClient){
+    document.body.innerHTML = '<div style="padding:60px 20px;text-align:center;color:#b8283b;font-family:sans-serif;">Supabaseライブラリの読み込みに失敗しました。<br>インターネット接続をご確認の上、ページを再読み込みしてください。</div>';
+    return;
+  }
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var CATEGORIES = [
+    { id:'hana',   name:'花組',           emoji:'🌸', color:'#f4a6c6', dark:'#5a2740' },
+    { id:'tsuki',  name:'月組',           emoji:'🌕', color:'#f4d35e', dark:'#5a4500' },
+    { id:'yuki',   name:'雪組',           emoji:'❄️', color:'#7fc8a9', dark:'#1a3d2e' },
+    { id:'hoshi',  name:'星組',           emoji:'⭐', color:'#8ecae6', dark:'#12354a' },
+    { id:'sora',   name:'宙組',           emoji:'🌌', color:'#b39ddb', dark:'#332252' },
+    { id:'kageki', name:'歌劇・ミュージカル', emoji:'🎭', color:'#d4af37', dark:'#3d2e00' }
+  ];
+
+  var THEATERS = ['宝塚大劇場','東京宝塚劇場','日本青年館','シアターオーブ','帝国劇場','東京国際フォーラム','ライブ配信','その他'];
+
+  var records = [];
+  var currentFilter = 'all';
+  var editingId = null;
+  var currentPhotos = [];
+  var photosToDelete = [];
+  var isSaving = false;
+  var lightboxPhotos = [];
+  var lightboxIndex = 0;
+
+  var tabsEl = document.getElementById('tabs');
+  var recordListEl = document.getElementById('recordList');
+  var emptyStateEl = document.getElementById('emptyState');
+  var loadingStateEl = document.getElementById('loadingState');
+  var addBtn = document.getElementById('addBtn');
+  var toastContainer = document.getElementById('toastContainer');
+
+  var modalOverlay = document.getElementById('modalOverlay');
+  var modalTitleEl = document.getElementById('modalTitle');
+  var modalCloseBtn = document.getElementById('modalCloseBtn');
+  var cancelBtn = document.getElementById('cancelBtn');
+  var form = document.getElementById('recordForm');
+  var saveBtn = document.getElementById('saveBtn');
+
+  var categorySelect = document.getElementById('categorySelect');
+  var titleInput = document.getElementById('titleInput');
+  var dateInput = document.getElementById('dateInput');
+  var theaterSelect = document.getElementById('theaterSelect');
+  var sceneMemoInput = document.getElementById('sceneMemoInput');
+  var impressionInput = document.getElementById('impressionInput');
+  var ratingInput = document.getElementById('ratingInput');
+  var starPicker = document.getElementById('starPicker');
+  var photoInput = document.getElementById('photoInput');
+  var photoPreviewEl = document.getElementById('photoPreview');
+
+  var lightboxEl = document.getElementById('lightbox');
+  var lightboxImgEl = document.getElementById('lightboxImg');
+  var lightboxCounterEl = document.getElementById('lightboxCounter');
+  var lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
+  var lightboxPrevBtn = document.getElementById('lightboxPrevBtn');
+  var lightboxNextBtn = document.getElementById('lightboxNextBtn');
+
+  function categoryById(id){
+    for (var i=0;i<CATEGORIES.length;i++){ if (CATEGORIES[i].id === id) return CATEGORIES[i]; }
+    return CATEGORIES[CATEGORIES.length-1];
+  }
+
+  function escapeHtml(str){
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function(ch){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch];
+    });
+  }
+
+  function generateToken(){
+    return Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
+  }
+
+  /* ---------- toast / error messages ---------- */
+  function showToast(message, type){
+    var el = document.createElement('div');
+    el.className = 'toast' + (type === 'success' ? ' success' : '');
+    var span = document.createElement('span');
+    span.textContent = message;
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'toast-close';
+    closeBtn.setAttribute('aria-label', '閉じる');
+    closeBtn.textContent = '×';
+    closeBtn.addEventListener('click', function(){ el.remove(); });
+    el.appendChild(span);
+    el.appendChild(closeBtn);
+    toastContainer.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 6000);
+  }
+  function showError(message){
+    console.error(message);
+    showToast(message, 'error');
+  }
+  function showSuccess(message){
+    showToast(message, 'success');
+  }
+  function friendlyError(err, fallback){
+    if (!err) return fallback;
+    var msg = err.message || String(err);
+    if (/Failed to fetch|NetworkError|network/i.test(msg)){
+      return 'サーバーに接続できませんでした。インターネット接続をご確認ください。';
+    }
+    return fallback + '（' + msg + '）';
+  }
+
+  function formatDateJP(dateStr){
+    if (!dateStr) return '';
+    var parts = dateStr.split('-').map(Number);
+    var dt = new Date(parts[0], parts[1]-1, parts[2]);
+    var week = ['日','月','火','水','木','金','土'][dt.getDay()];
+    return parts[0] + '年' + parts[1] + '月' + parts[2] + '日(' + week + ')';
+  }
+
+  function renderStars(rating){
+    var html = '';
+    for (var i=1;i<=5;i++){
+      html += '<span class="star' + (i<=rating ? ' filled':'') + '">★</span>';
+    }
+    return html;
+  }
+
+  /* ---------- data layer (Supabase) ---------- */
+  async function fetchAndRender(){
+    loadingStateEl.style.display = 'block';
+    emptyStateEl.style.display = 'none';
+    recordListEl.innerHTML = '';
+    try{
+      var res = await sb.from(TABLE_NAME)
+        .select('*')
+        .order('performance_date', { ascending:false })
+        .order('created_at', { ascending:false });
+      if (res.error) throw res.error;
+      records = res.data || [];
+      renderTabs();
+      renderList();
+    }catch(err){
+      records = [];
+      renderTabs();
+      renderList();
+      showError(friendlyError(err, 'データの読み込みに失敗しました'));
+    }finally{
+      loadingStateEl.style.display = 'none';
+    }
+  }
+
+  function urlToStoragePath(url){
+    var marker = '/object/public/' + BUCKET_NAME + '/';
+    var idx = url.indexOf(marker);
+    return idx === -1 ? null : url.slice(idx + marker.length);
+  }
+
+  /* ---------- tabs ---------- */
+  function renderTabs(){
+    var counts = {};
+    CATEGORIES.forEach(function(c){ counts[c.id] = 0; });
+    records.forEach(function(r){ if (counts[r.category] !== undefined) counts[r.category]++; });
+
+    var html = '<button type="button" class="tab' + (currentFilter==='all' ? ' active':'') + '" data-category="all" style="--cat-color:#cda434;--cat-text:#2a1c00">すべて <span class="tab-count">' + records.length + '</span></button>';
+    CATEGORIES.forEach(function(c){
+      html += '<button type="button" class="tab' + (currentFilter===c.id ? ' active':'') + '" data-category="' + c.id + '" style="--cat-color:' + c.color + ';--cat-text:' + c.dark + '">' + c.emoji + ' ' + c.name + ' <span class="tab-count">' + counts[c.id] + '</span></button>';
+    });
+    tabsEl.innerHTML = html;
+  }
+
+  tabsEl.addEventListener('click', function(e){
+    var btn = e.target.closest('.tab');
+    if (!btn) return;
+    currentFilter = btn.dataset.category;
+    renderTabs();
+    renderList();
+  });
+
+  /* ---------- list ---------- */
+  function getFilteredSortedRecords(){
+    var list = records.slice();
+    if (currentFilter !== 'all'){
+      list = list.filter(function(r){ return r.category === currentFilter; });
+    }
+    list.sort(function(a,b){
+      if (a.performance_date === b.performance_date) return (a.created_at < b.created_at) ? 1 : -1;
+      return a.performance_date < b.performance_date ? 1 : -1;
+    });
+    return list;
+  }
+
+  function renderList(){
+    var list = getFilteredSortedRecords();
+    recordListEl.innerHTML = '';
+    emptyStateEl.style.display = list.length ? 'none' : 'block';
+    list.forEach(function(r){ recordListEl.appendChild(createCard(r)); });
+  }
+
+  function createCard(r){
+    var cat = categoryById(r.category);
+    var card = document.createElement('article');
+    card.className = 'card';
+    card.dataset.id = r.id;
+    card.style.setProperty('--cat-color', cat.color);
+
+    var photosHtml = '';
+    if (r.photos && r.photos.length){
+      photosHtml = '<div class="card-photos">' + r.photos.map(function(p,i){
+        return '<img src="' + p + '" data-photo-index="' + i + '" alt="観劇写真" loading="lazy">';
+      }).join('') + '</div>';
+    }
+
+    card.innerHTML =
+      '<div class="card-badge">' + cat.emoji + ' ' + cat.name + '</div>' +
+      '<h3 class="card-title">' + escapeHtml(r.title) + '</h3>' +
+      '<div class="card-meta">' +
+        '<span class="card-date">' + formatDateJP(r.performance_date) + '</span>' +
+        '<span class="card-theater">' + escapeHtml(r.theater) + '</span>' +
+      '</div>' +
+      '<div class="card-rating">' + renderStars(r.rating) + '</div>' +
+      (r.scene_memo ? '<div class="card-field"><span class="field-label">出演場面メモ</span><p>' + escapeHtml(r.scene_memo) + '</p></div>' : '') +
+      (r.review ? '<div class="card-field"><span class="field-label">感想</span><p>' + escapeHtml(r.review) + '</p></div>' : '') +
+      photosHtml +
+      '<div class="card-actions">' +
+        '<button type="button" class="btn-edit" data-edit>編集</button>' +
+        '<button type="button" class="btn-delete" data-delete>削除</button>' +
+      '</div>';
+    return card;
+  }
+
+  recordListEl.addEventListener('click', function(e){
+    var editBtn = e.target.closest('[data-edit]');
+    var delBtn = e.target.closest('[data-delete]');
+    var img = e.target.closest('img[data-photo-index]');
+    if (editBtn){
+      var card1 = editBtn.closest('.card');
+      editRecord(card1.dataset.id);
+    } else if (delBtn){
+      var card2 = delBtn.closest('.card');
+      deleteRecord(card2.dataset.id);
+    } else if (img){
+      var card3 = img.closest('.card');
+      var rec = records.find(function(x){ return x.id === card3.dataset.id; });
+      if (rec) openLightbox(rec.photos, Number(img.dataset.photoIndex));
+    }
+  });
+
+  function editRecord(id){
+    var r = records.find(function(x){ return x.id === id; });
+    if (r) openModal(r);
+  }
+
+  async function deleteRecord(id){
+    if (!confirm('この観劇記録を削除します。よろしいですか？')) return;
+    var target = records.find(function(x){ return x.id === id; });
+    try{
+      var res = await sb.from(TABLE_NAME).delete().eq('id', id);
+      if (res.error) throw res.error;
+      showSuccess('削除しました');
+      if (target && target.photos && target.photos.length){
+        var paths = target.photos.map(urlToStoragePath).filter(Boolean);
+        if (paths.length){
+          sb.storage.from(BUCKET_NAME).remove(paths).catch(function(e){ console.warn('photo cleanup failed', e); });
+        }
+      }
+      await fetchAndRender();
+    }catch(err){
+      showError(friendlyError(err, '削除に失敗しました'));
+    }
+  }
+
+  /* ---------- star picker ---------- */
+  function paintStars(value){
+    starPicker.querySelectorAll('.star').forEach(function(s){
+      s.classList.toggle('filled', Number(s.dataset.value) <= value);
+    });
+  }
+  starPicker.querySelectorAll('.star').forEach(function(s){
+    s.addEventListener('mouseenter', function(){ paintStars(Number(s.dataset.value)); });
+    s.addEventListener('mouseleave', function(){ paintStars(Number(ratingInput.value)); });
+    s.addEventListener('click', function(){
+      ratingInput.value = s.dataset.value;
+      paintStars(Number(s.dataset.value));
+    });
+  });
+
+  /* ---------- photo handling ---------- */
+  /* 写真は選択時点ではアップロードせず、保存時にまとめてSupabase Storageへ
+     アップロードする（キャンセル時に不要なファイルが残らないようにするため） */
+  function resizeImageToBlob(file, maxDim, quality){
+    return new Promise(function(resolve, reject){
+      var reader = new FileReader();
+      reader.onload = function(e){
+        var img = new Image();
+        img.onload = function(){
+          var width = img.width, height = img.height;
+          if (width > maxDim || height > maxDim){
+            if (width > height){
+              height = Math.round(height * maxDim / width);
+              width = maxDim;
+            } else {
+              width = Math.round(width * maxDim / height);
+              height = maxDim;
+            }
+          }
+          var canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob(function(blob){
+            if (blob) resolve(blob); else reject(new Error('画像の処理に失敗しました'));
+          }, 'image/jpeg', quality);
+        };
+        img.onerror = function(){ reject(new Error('画像の読み込みに失敗しました')); };
+        img.src = e.target.result;
+      };
+      reader.onerror = function(){ reject(new Error('ファイルの読み込みに失敗しました')); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  photoInput.addEventListener('change', function(e){
+    var files = Array.prototype.slice.call(e.target.files);
+    Promise.all(files.map(function(file){
+      return resizeImageToBlob(file, 1000, 0.72).catch(function(err){
+        showError('写真の処理に失敗しました（' + file.name + '）');
+        return null;
+      });
+    })).then(function(blobs){
+      blobs.forEach(function(blob){
+        if (blob) currentPhotos.push({ type:'new', blob:blob, previewUrl:URL.createObjectURL(blob) });
+      });
+      renderPhotoPreview();
+      photoInput.value = '';
+    });
+  });
+
+  function renderPhotoPreview(){
+    photoPreviewEl.innerHTML = '';
+    currentPhotos.forEach(function(item, i){
+      var wrap = document.createElement('div');
+      wrap.className = 'photo-thumb';
+      var img = document.createElement('img');
+      img.src = item.type === 'existing' ? item.url : item.previewUrl;
+      img.alt = 'プレビュー';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'photo-remove';
+      btn.dataset.removePhoto = String(i);
+      btn.setAttribute('aria-label', '写真を削除');
+      btn.textContent = '×';
+      wrap.appendChild(img);
+      wrap.appendChild(btn);
+      photoPreviewEl.appendChild(wrap);
+    });
+  }
+
+  photoPreviewEl.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-remove-photo]');
+    if (!btn) return;
+    var idx = Number(btn.dataset.removePhoto);
+    var item = currentPhotos[idx];
+    if (item.type === 'existing') photosToDelete.push(item.url);
+    else URL.revokeObjectURL(item.previewUrl);
+    currentPhotos.splice(idx, 1);
+    renderPhotoPreview();
+  });
+
+  /* ---------- modal ---------- */
+  function openModal(record){
+    editingId = record ? record.id : null;
+    modalTitleEl.textContent = record ? '観劇記録を編集' : '新規観劇記録';
+    form.reset();
+    currentPhotos = (record && record.photos) ? record.photos.map(function(url){ return { type:'existing', url:url }; }) : [];
+    photosToDelete = [];
+    categorySelect.value = record ? record.category : CATEGORIES[0].id;
+    titleInput.value = record ? record.title : '';
+    dateInput.value = record ? record.performance_date : '';
+    theaterSelect.value = record ? record.theater : '';
+    sceneMemoInput.value = record ? (record.scene_memo || '') : '';
+    impressionInput.value = record ? (record.review || '') : '';
+    ratingInput.value = record ? record.rating : 5;
+    paintStars(Number(ratingInput.value));
+    renderPhotoPreview();
+    modalOverlay.classList.add('open');
+    document.body.classList.add('modal-open');
+    titleInput.focus();
+  }
+
+  function closeModal(){
+    currentPhotos.forEach(function(item){
+      if (item.type === 'new') URL.revokeObjectURL(item.previewUrl);
+    });
+    modalOverlay.classList.remove('open');
+    document.body.classList.remove('modal-open');
+    editingId = null;
+    currentPhotos = [];
+    photosToDelete = [];
+  }
+
+  function setSaving(saving){
+    isSaving = saving;
+    saveBtn.disabled = saving;
+    saveBtn.textContent = saving ? '保存中…' : '保存';
+  }
+
+  addBtn.addEventListener('click', function(){ openModal(null); });
+  modalCloseBtn.addEventListener('click', closeModal);
+  cancelBtn.addEventListener('click', closeModal);
+  modalOverlay.addEventListener('click', function(e){ if (e.target === modalOverlay) closeModal(); });
+
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    if (isSaving) return;
+    var title = titleInput.value.trim();
+    var date = dateInput.value;
+    var theater = theaterSelect.value;
+    if (!title || !date || !theater){
+      showError('公演名・公演日付・劇場は必須です。');
+      return;
+    }
+
+    setSaving(true);
+    try{
+      var finalUrls = [];
+      for (var i=0;i<currentPhotos.length;i++){
+        var item = currentPhotos[i];
+        if (item.type === 'existing'){
+          finalUrls.push(item.url);
+        } else {
+          var path = generateToken() + '.jpg';
+          var upRes = await sb.storage.from(BUCKET_NAME).upload(path, item.blob, { contentType:'image/jpeg' });
+          if (upRes.error) throw upRes.error;
+          var pub = sb.storage.from(BUCKET_NAME).getPublicUrl(path);
+          finalUrls.push(pub.data.publicUrl);
+        }
+      }
+
+      var payload = {
+        category: categorySelect.value,
+        title: title,
+        performance_date: date,
+        theater: theater,
+        scene_memo: sceneMemoInput.value.trim(),
+        review: impressionInput.value.trim(),
+        rating: Number(ratingInput.value) || 0,
+        photos: finalUrls
+      };
+
+      if (editingId){
+        var updRes = await sb.from(TABLE_NAME).update(payload).eq('id', editingId);
+        if (updRes.error) throw updRes.error;
+      } else {
+        var insRes = await sb.from(TABLE_NAME).insert(payload);
+        if (insRes.error) throw insRes.error;
+      }
+
+      if (photosToDelete.length){
+        var delPaths = photosToDelete.map(urlToStoragePath).filter(Boolean);
+        if (delPaths.length){
+          sb.storage.from(BUCKET_NAME).remove(delPaths).catch(function(e){ console.warn('photo cleanup failed', e); });
+        }
+      }
+
+      showSuccess(editingId ? '更新しました' : '保存しました');
+      closeModal();
+      await fetchAndRender();
+    }catch(err){
+      showError(friendlyError(err, '保存に失敗しました'));
+    }finally{
+      setSaving(false);
+    }
+  });
+
+  /* ---------- lightbox ---------- */
+  function openLightbox(photos, index){
+    lightboxPhotos = photos || [];
+    lightboxIndex = index || 0;
+    renderLightbox();
+    lightboxEl.classList.add('open');
+  }
+  function renderLightbox(){
+    lightboxImgEl.src = lightboxPhotos[lightboxIndex] || '';
+    lightboxCounterEl.textContent = (lightboxIndex+1) + ' / ' + lightboxPhotos.length;
+    var showNav = lightboxPhotos.length > 1;
+    lightboxPrevBtn.style.display = showNav ? 'flex' : 'none';
+    lightboxNextBtn.style.display = showNav ? 'flex' : 'none';
+  }
+  function closeLightbox(){ lightboxEl.classList.remove('open'); }
+
+  lightboxCloseBtn.addEventListener('click', closeLightbox);
+  lightboxEl.addEventListener('click', function(e){ if (e.target === lightboxEl) closeLightbox(); });
+  lightboxPrevBtn.addEventListener('click', function(){
+    lightboxIndex = (lightboxIndex - 1 + lightboxPhotos.length) % lightboxPhotos.length;
+    renderLightbox();
+  });
+  lightboxNextBtn.addEventListener('click', function(){
+    lightboxIndex = (lightboxIndex + 1) % lightboxPhotos.length;
+    renderLightbox();
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){
+      if (lightboxEl.classList.contains('open')) closeLightbox();
+      else if (modalOverlay.classList.contains('open')) closeModal();
+    }
+  });
+
+  /* ---------- realtime ---------- */
+  var refetchTimer = null;
+  function scheduleRefetch(){
+    if (refetchTimer) clearTimeout(refetchTimer);
+    refetchTimer = setTimeout(fetchAndRender, 400);
+  }
+  function setupRealtime(){
+    try{
+      sb.channel('kangeki_log_changes')
+        .on('postgres_changes', { event:'*', schema:'public', table:TABLE_NAME }, function(){
+          scheduleRefetch();
+        })
+        .subscribe();
+    }catch(err){
+      console.warn('リアルタイム更新の設定に失敗しました（手動更新は引き続き有効です）', err);
+    }
+  }
+
+  /* ---------- init ---------- */
+  function init(){
+    categorySelect.innerHTML = CATEGORIES.map(function(c){
+      return '<option value="' + c.id + '">' + c.emoji + ' ' + c.name + '</option>';
+    }).join('');
+    theaterSelect.innerHTML = '<option value="" disabled selected>選択してください</option>' +
+      THEATERS.map(function(t){ return '<option value="' + t + '">' + t + '</option>'; }).join('');
+
+    paintStars(5);
+    fetchAndRender();
+    setupRealtime();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
